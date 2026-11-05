@@ -1,12 +1,104 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Campus Finance AI - 演示视频</title>
+  <title>Campus Finance AI - 项目演示</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Microsoft YaHei", sans-serif;
+      color: #202b45;
+      background: #f7f8fa;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      padding: 55px 35px;
+      text-align: center;
+      background: white;
+      border: 1px solid #e8ebf2;
+      border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(31, 50, 90, .05);
+    }
+
+    .tag {
+      color: #3157d5;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      margin: 20px 0 15px;
+      font-size: 32px;
+    }
+
+    p {
+      color: #748096;
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .notice {
+      margin: 32px 0;
+      padding: 25px;
+      border-radius: 12px;
+      background: #f5f7fc;
+    }
+
+    .button {
+      display: inline-block;
+      margin: 8px;
+      padding: 13px 23px;
+      color: white;
+      background: #3157d5;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .secondary {
+      color: #3157d5;
+      background: #eaf0ff;
+    }
+  </style>
 </head>
 <body>
-  <h1>Campus Finance AI</h1>
-  <p>项目演示视频正在制作中，敬请期待。</p>
+  <main class="container">
+    <div class="tag">CAMPUS FINANCE AI</div>
+
+    <h1>项目演示视频</h1>
+
+    <p>
+      通过演示视频，了解 Campus Finance AI 的产品设计、
+      核心功能与 AI 财务规划体验。
+    </p>
+
+    <div class="notice">
+      <p>项目演示视频正在制作中，敬请期待。</p>
+      <p>你也可以直接访问在线版本，体验目前已实现的功能。</p>
+    </div>
+
+    <a class="button"
+       href="https://campus-finance-ai.vercel.app/"
+       target="_blank" rel="noopener noreferrer">
+      在线体验 →
+    </a>
+
+    <a class="button secondary"
+       href="https://github.com/Tornado-Morningstar/CampusFinanceAI">
+      GitHub 仓库
+    </a>
+  </main>
 </body>
 </html>
