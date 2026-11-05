@@ -1,12 +1,200 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Campus Finance AI - 项目体验</title>
+  <meta name="description" content="Campus Finance AI：面向大学生的 AI 个人财务规划与决策助手。">
+  <title>Campus Finance AI - 在线体验</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Microsoft YaHei", sans-serif;
+      color: #202b45;
+      background: #f7f8fa;
+    }
+
+    header {
+      padding: 24px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e8ebf2;
+      background: #fff;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 750;
+      color: #3157d5;
+    }
+
+    .github {
+      color: #64748b;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 90px auto;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 30px;
+      color: #3157d5;
+      background: #eaf0ff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 25px 0 18px;
+      font-size: clamp(36px, 6vw, 54px);
+      letter-spacing: -1.5px;
+    }
+
+    .subtitle {
+      max-width: 680px;
+      margin: 0 auto;
+      color: #68758d;
+      font-size: 17px;
+      line-height: 1.9;
+    }
+
+    .actions {
+      margin: 38px 0 65px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 14px 26px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 650;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(49, 87, 213, .15);
+    }
+
+    .primary {
+      color: white;
+      background: #3157d5;
+    }
+
+    .secondary {
+      color: #3157d5;
+      background: white;
+      border: 1px solid #dce4fa;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+      text-align: left;
+    }
+
+    .feature {
+      padding: 25px;
+      border: 1px solid #e8ebf2;
+      border-radius: 14px;
+      background: white;
+    }
+
+    .feature h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .feature p {
+      margin: 0;
+      color: #748096;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    footer {
+      margin-top: 85px;
+      padding: 25px;
+      color: #9aa3b2;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 20px; }
+      main { margin: 60px auto; }
+      .subtitle { font-size: 15px; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Campus Finance AI</h1>
-  <p>项目体验版本正在部署中，敬请期待。</p>
+  <header>
+    <div class="brand">Campus Finance AI</div>
+    <a class="github"
+       href="https://github.com/Tornado-Morningstar/CampusFinanceAI"
+       target="_blank" rel="noopener noreferrer">GitHub 项目 ↗</a>
+  </header>
+
+  <main>
+    <span class="tag">AI-Powered Personal Finance</span>
+
+    <h1>让每一笔生活费，<br>都有更清晰的规划。</h1>
+
+    <p class="subtitle">
+      面向大学生的 AI 个人财务规划与决策助手。
+      从日常收支记录到储蓄目标规划，
+      结合智能对话与财务分析，帮助你更好地理解自己的财务状况，
+      并做出更合理的资金安排。
+    </p>
+
+    <div class="actions">
+      <a class="button primary"
+         href="https://campus-finance-ai.vercel.app/"
+         target="_blank" rel="noopener noreferrer">
+        立即体验 →
+      </a>
+      <a class="button secondary"
+         href="https://tornado-morningstar.github.io/CampusFinanceAI/demo.html">
+        查看演示视频
+      </a>
+    </div>
+
+    <section class="features">
+      <article class="feature">
+        <h3>📊 财务工作台</h3>
+        <p>集中查看收支概况、近期交易和储蓄目标进度，快速了解个人财务状况。</p>
+      </article>
+
+      <article class="feature">
+        <h3>🎯 储蓄目标管理</h3>
+        <p>设置目标金额、截止日期与优先级，了解目标进度和资金需求。</p>
+      </article>
+
+      <article class="feature">
+        <h3>🤖 AI 财务助手</h3>
+        <p>通过自然语言交流，结合财务档案和程序计算结果，获得个性化规划建议。</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Campus Finance AI · 大学生智能财务规划与决策助手
+  </footer>
 </body>
 </html>
