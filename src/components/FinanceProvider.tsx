@@ -56,7 +56,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(storedData);
 
         if (Array.isArray(parsed.transactions)) {
-          setTransactions(parsed.transactions);
+          setTransactions(parsed.transactions.map((item: Partial<Transaction> & Pick<Transaction, "id" | "name" | "date" | "amount" | "type">) => ({
+            ...item,
+            category: item.category || "未分类",
+          })));
         }
 
         if (Array.isArray(parsed.goals)) {

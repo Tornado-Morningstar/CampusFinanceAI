@@ -1,13 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useFinance } from "@/components/FinanceProvider";
 import type { Transaction, TransactionType } from "@/lib/finance";
+import { parseWeChatExcel } from "@/lib/wechat-excel";
 
 const categories = {
-  income: ["生活费", "兼职", "奖学金", "其他收入"],
-  expense: ["餐饮", "饮品", "交通", "学习", "购物", "娱乐", "生活", "其他支出"],
+  income: ["未分类", "生活费", "兼职", "奖学金", "其他收入"],
+  expense: ["未分类", "餐饮", "饮品", "交通", "学习", "购物", "娱乐", "生活", "其他支出"],
 };
 
 function getToday() {
@@ -29,6 +30,90 @@ export default function RecordsPage() {
   const [date, setDate] = useState(getToday());
   const [filter, setFilter] = useState<"all" | TransactionType>("all");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [importMessage, setImportMessage] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [screenshotYear, setScreenshotYear] = useState(new Date().getFullYear());
+  const [screenshotResults, setScreenshotResults] = useState<{ fileName: string; error?: string; rejected: number; transactions: { date: string; time: string | null; name: string; amount: number; type: TransactionType; category: string; source: "wechat_screenshot" }[] }[]>([]);
+  const [preview, setPreview] = useState<{ date: string; time: string | null; name: string; amount: number; type: TransactionType; category: string; source: "wechat_screenshot" }[]>([]);
+  const screenshotInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function handleImport(file?: File) {
+    if (!file) return;
+    if (!/\.xlsx$/i.test(file.name)) {
+      setImportMessage("请选择 .xlsx 格式的微信支付账单。");
+      if (fileInput.current) fileInput.current.value = "";
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setImportMessage("文件超过 10 MB，请选择较小的账单文件。");
+      if (fileInput.current) fileInput.current.value = "";
+      return;
+    }
+    setImporting(true);
+    setImportMessage("");
+    try {
+      const result = await parseWeChatExcel(await file.arrayBuffer());
+      setTransactions((previous) => [
+        ...result.transactions.map((item, index) => ({ ...item, id: Date.now() + index })),
+        ...previous,
+      ]);
+      setImportMessage(`导入完成：收入 ${result.transactions.filter((item) => item.type === "income").length} 笔，支出 ${result.transactions.filter((item) => item.type === "expense").length} 笔；跳过 ${result.skipped} 条非收支或异常记录。`);
+    } catch (error) {
+      setImportMessage(error instanceof Error ? error.message : "账单解析失败，请检查文件。");
+    } finally {
+      setImporting(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
+
+  async function recognizeScreenshots(files: FileList | null) {
+    if (!files?.length) return;
+    const selected = Array.from(files);
+    if (selected.length > 8 || selected.some(file => file.size > 8 * 1024 * 1024) || selected.reduce((sum, file) => sum + file.size, 0) > 20 * 1024 * 1024) {
+      setImportMessage("截图最多 8 张；单张不超过 8 MB，合计不超过 20 MB。");
+      if (screenshotInput.current) screenshotInput.current.value = "";
+      return;
+    }
+    if (selected.some(file => !["image/png", "image/jpeg"].includes(file.type))) {
+      setImportMessage("请仅选择 PNG、JPG 或 JPEG 截图。");
+      if (screenshotInput.current) screenshotInput.current.value = "";
+      return;
+    }
+    setImporting(true);
+    setImportMessage("");
+    setScreenshotResults([]);
+    setPreview([]);
+    try {
+      const body = new FormData();
+      body.set("year", String(screenshotYear));
+      selected.forEach(file => body.append("images", file));
+      const response = await fetch("/api/wechat-screenshot", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "截图识别请求失败。");
+      setScreenshotResults(data.results);
+      setPreview(data.results.flatMap((result: typeof screenshotResults[number]) => result.transactions));
+      const failures = data.results.filter((result: typeof screenshotResults[number]) => result.error).length;
+      setImportMessage(`识别完成：${data.results.length - failures} 张成功，${failures} 张失败。请检查并编辑识别结果后再确认入账。`);
+    } catch (error) {
+      setImportMessage(error instanceof Error ? error.message : "截图识别失败。");
+    } finally {
+      setImporting(false);
+      if (screenshotInput.current) screenshotInput.current.value = "";
+    }
+  }
+
+  function confirmScreenshotImport() {
+    if (!preview.length) return;
+    if (preview.some(row => !row.name.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(row.date) || !Number.isFinite(row.amount) || row.amount <= 0)) {
+      setImportMessage("请修正预览中无效的日期、名称或金额。");
+      return;
+    }
+    setTransactions(previous => [...preview.map((item, index) => ({ ...item, id: Date.now() + index })), ...previous]);
+    setImportMessage(`已确认入账 ${preview.length} 条截图交易。`);
+    setPreview([]);
+    setScreenshotResults([]);
+  }
 
   const income = transactions
     .filter((item) => item.type === "income")
@@ -268,6 +353,31 @@ export default function RecordsPage() {
             </div>
           </div>
 
+        <section className="mb-0 rounded-2xl border border-[#E9ECF2] bg-white p-5 shadow-sm xl:col-span-5">
+          <h2 className="mb-5 text-lg font-bold">导入微信支付账单</h2>
+          <div className="mb-3 border-b border-[#F0F2F6] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 className="font-semibold">文件导入</h3><p className="mt-1 text-sm text-[#778196]">支持微信支付导出的 Excel 文件，导入记录默认归类为未分类。</p></div>
+            <input ref={fileInput} type="file" accept=".xlsx" className="hidden" onChange={(event) => void handleImport(event.target.files?.[0])} />
+            <button disabled={importing} onClick={() => fileInput.current?.click()} className="rounded-xl bg-[#3157D5] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{importing ? "正在解析…" : "选择 Excel 文件"}</button>
+          </div>
+          {importMessage && <p role="status" className="mt-3 text-sm text-[#3157D5]">{importMessage}</p>}
+          </div>
+
+          <div>
+          <h3 className="font-semibold">截图识别</h3>
+          <p className="mt-1 text-sm text-[#778196]">可多选 PNG/JPG，图片会发送给 DeepSeek 识别，不会永久保存。建议先遮挡与交易无关的敏感信息。</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label className="text-sm">账单年份 <select value={screenshotYear} onChange={event => setScreenshotYear(Number(event.target.value))} className="ml-2 rounded-lg border px-3 py-2">{Array.from({length: 12},(_,i)=>new Date().getFullYear()-5+i).map(y=><option key={y}>{y}</option>)}</select></label>
+            <input ref={screenshotInput} type="file" multiple accept="image/png,image/jpeg,.jpg,.jpeg" className="hidden" onChange={event => void recognizeScreenshots(event.target.files)} />
+            <button disabled={importing} onClick={() => screenshotInput.current?.click()} className="rounded-xl border border-[#3157D5] px-4 py-2 text-sm text-[#3157D5] disabled:opacity-50">{importing ? "识别中…" : "选择截图"}</button>
+          </div>
+          {importMessage && <p role="status" className="mt-3 text-sm text-[#3157D5]">{importMessage}</p>}
+          {screenshotResults.map((result,index)=><p key={`${result.fileName}-${index}`} className={`mt-2 text-xs ${result.error ? "text-red-600" : "text-[#778196]"}`}>{result.fileName}: {result.error || `识别 ${result.transactions.length} 条，无法确认/无效 ${result.rejected} 条`}</p>)}
+          {!!preview.length && <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm"><thead><tr className="text-[#778196]"><th>日期</th><th>时间</th><th>名称</th><th>金额</th><th>类型</th><th>分类</th><th></th></tr></thead><tbody>{preview.map((row,index)=><tr key={index} className="border-t"><td><input type="date" value={row.date} onChange={e=>setPreview(p=>p.map((x,i)=>i===index?{...x,date:e.target.value}:x))} className="my-2 rounded border p-1"/></td><td>{row.time||"—"}</td><td><input value={row.name} onChange={e=>setPreview(p=>p.map((x,i)=>i===index?{...x,name:e.target.value}:x))} className="rounded border p-1"/></td><td><input type="number" min="0.01" step="0.01" value={row.amount} onChange={e=>setPreview(p=>p.map((x,i)=>i===index?{...x,amount:Number(e.target.value)}:x))} className="w-24 rounded border p-1"/></td><td><select value={row.type} onChange={e=>setPreview(p=>p.map((x,i)=>i===index?{...x,type:e.target.value as TransactionType,category:"未分类"}:x))}><option value="expense">支出</option><option value="income">收入</option></select></td><td><select value={row.category} onChange={e=>setPreview(p=>p.map((x,i)=>i===index?{...x,category:e.target.value}:x))}>{categories[row.type].map(c=><option key={c}>{c}</option>)}</select></td><td><button onClick={()=>setPreview(p=>p.filter((_,i)=>i!==index))} className="text-red-600">删除</button></td></tr>)}</tbody></table><div className="mt-4 flex gap-2"><button onClick={confirmScreenshotImport} className="rounded-lg bg-[#3157D5] px-4 py-2 text-white">确认入账 {preview.length} 条</button><button onClick={()=>{setPreview([]);setScreenshotResults([]);setImportMessage("已取消截图导入，未写入交易记录。")}} className="rounded-lg border px-4 py-2">取消</button></div></div>}
+          </div>
+        </section>
+
           {/* 记录列表 */}
           <div className="rounded-2xl border border-[#E9ECF2] bg-white p-6 shadow-sm xl:col-span-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -358,6 +468,8 @@ export default function RecordsPage() {
           </div>
         </section>
 
+
+
         <footer className="py-8 text-center text-xs text-[#A0A8B5]">
           Campus Finance · 让每一笔钱都有计划
         </footer>
@@ -365,3 +477,5 @@ export default function RecordsPage() {
     </div>
   );
 }
+
+

@@ -10,6 +10,10 @@ export type Transaction = {
   date: string;
   amount: number;
   type: TransactionType;
+  /** Original payment transaction number, when supplied by an imported statement. */
+  transactionNo?: string;
+  /** Where this record came from; older LocalStorage records omit this field. */
+  source?: "manual" | "wechat_excel" | "wechat_screenshot";
 };
 
 // ==================== 储蓄目标 ====================
